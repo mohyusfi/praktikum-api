@@ -413,7 +413,8 @@ const schema = buildSchema(`
   }
   type Weather {
     temperature: Float
-    windSpeed: Float
+    windSpeed: Float @deprecated(reason: "Gunakan windSpeedKmh sebagai pengganti")
+    windSpeedKmh: Float
     humidity: Float
     time: String
   }
@@ -455,6 +456,7 @@ async function ambilCuaca(region) {
   return {
     temperature: hasil.current.temperature_2m,
     windSpeed: hasil.current.wind_speed_10m,
+    windSpeedKmh: hasil.current.wind_speed_10m,
     humidity: hasil.current.relative_humidity_2m,
     time: hasil.current.time
   };

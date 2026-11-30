@@ -606,8 +606,19 @@ async function router(req, res) {
     alamat = segmen.slice(1);
   } else {
     const headerVersi = req.headers['x-api-version'];
+    if (!headerVersi) {
+      return kirimError(
+        res,
+        400,
+        'Versi API wajib disebutkan melalui awalan URI (/v1 atau /v2) atau header x-api-version bernilai 1 atau 2'
+      );
+    }
     if (headerVersi !== '1' && headerVersi !== '2') {
-      return kirimError(res, 404, 'Alamat harus diawali /v1 atau /v2');
+      return kirimError(
+        res,
+        400,
+        'Nilai header x-api-version harus 1 atau 2, atau gunakan awalan URI /v1 atau /v2'
+      );
     }
     versi = `v${headerVersi}`;
     alamat = segmen;

@@ -7,7 +7,7 @@ Layanan REST API dan GraphQL berbasis Node.js (core module `http`, `fs/promises`
 ## 1. Struktur Repository
 
 ```text
-praktikum-api/
+praktikum-api/praktikum-6/
 ├── data/
 │   ├── destinations.json   # Data destinasi wisata Sulawesi Tengah
 │   ├── regions.json        # Data kabupaten/kota beserta koordinat cuaca
@@ -32,7 +32,7 @@ Prasyarat: **Node.js versi 20.6 atau lebih baru** (diperlukan untuk opsi `--env-
 1. **Clone repository dan masuk ke direktori proyek:**
    ```bash
    git clone https://github.com/mohyusfi/praktikum-api.git
-   cd praktikum-api
+   cd praktikum-api/praktikum-6
    ```
 
 2. **Pasang dependensi (`node_modules/`):**

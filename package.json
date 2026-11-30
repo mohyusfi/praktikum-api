@@ -1,0 +1,13 @@
+{
+  "name": "praktikum-5",
+  "version": "1.0.0",
+  "description": "Praktikum 5 Rekayasa API - Mengamankan API from Scratch dengan API Key, Token, dan Role",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --watch server.js",
+    "test": "node test-praktikum5.js"
+  },
+  "dependencies": {
+    "graphql": "^16.15.0"
+  }
+}

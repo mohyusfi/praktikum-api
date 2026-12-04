@@ -20,7 +20,8 @@ praktikum-api/praktikum-6/
 ├── package.json            # Metadata proyek & dependensi (graphql)
 ├── package-lock.json       # Pengunci versi dependensi npm
 ├── README.md               # Dokumentasi penggunaan repository ini
-└── server.js               # Kode utama server HTTP (REST v1, REST v2, & GraphQL)
+├── server.js               # Kode utama server HTTP (REST v1, REST v2, & GraphQL)
+└── test-praktikum6.js      # Suite pengujian otomatis REST, Auth, & GraphQL
 ```
 
 ---
@@ -48,6 +49,12 @@ Prasyarat: **Node.js versi 20.6 atau lebih baru** (diperlukan untuk opsi `--env-
    node --watch --env-file=.env server.js
    ```
    Server akan berjalan pada `http://localhost:3000`. Jika dijalankan tanpa `--env-file=.env`, server akan langsung berhenti karena `TOKEN_SECRET` belum diatur.
+
+5. **Jalankan pengujian otomatis:**
+   ```bash
+   npm test
+   ```
+   Perintah ini menjalankan `node --test test-praktikum6.js` menggunakan direktori data sementara yang terisolasi (tidak mengubah file di `data/`).
 
 ---
 
@@ -172,6 +179,6 @@ query {
 
 ## Tim Penyusun
 
-- **Alifias77** — Anggota
+- **ALIFIAS** (`Alifias77`, `F5512520099`) — Validasi input REST/JWT, perbaikan skrip `package.json`, dan suite pengujian otomatis (`test-praktikum6.js`)
 - **Akhsan Maulana R.** (`F5512530114`) — Pengujian API, dokumentasi, dan penyusunan laporan Praktikum 6
 

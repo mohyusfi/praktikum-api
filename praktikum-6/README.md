@@ -173,4 +173,5 @@ query {
 ## Tim Penyusun
 
 - **Alifias77** — Anggota
+- **Akhsan Maulana R.** (`F5512530114`) — Pengujian API, dokumentasi, dan penyusunan laporan Praktikum 6
 

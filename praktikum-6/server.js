@@ -12,11 +12,12 @@ const path = require('path');
 const crypto = require('crypto');
 const { buildSchema, graphql } = require('graphql');
 
-const PORT = 3000;
-const DATA_FILE = path.join(__dirname, 'data', 'destinations.json');
-const REGION_FILE = path.join(__dirname, 'data', 'regions.json');
-const KEY_FILE = path.join(__dirname, 'data', 'api-keys.json');
-const USER_FILE = path.join(__dirname, 'data', 'users.json');
+const PORT = Number(process.env.PORT) || 3000;
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const DATA_FILE = path.join(DATA_DIR, 'destinations.json');
+const REGION_FILE = path.join(DATA_DIR, 'regions.json');
+const KEY_FILE = path.join(DATA_DIR, 'api-keys.json');
+const USER_FILE = path.join(DATA_DIR, 'users.json');
 const TOKEN_SECRET = process.env.TOKEN_SECRET;
 const MASA_TOKEN = 3600;
 const V1_BERAKHIR = '2027-06-30T00:00:00Z';
@@ -139,7 +140,15 @@ function bacaToken(token) {
     throw buatError(401, 'Tanda tangan token tidak cocok');
   }
 
-  const isi = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  let isi;
+  try {
+    isi = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    throw buatError(401, 'Payload token tidak valid');
+  }
+  if (!isi || typeof isi !== 'object' || typeof isi.exp !== 'number') {
+    throw buatError(401, 'Payload token tidak valid');
+  }
   if (isi.exp < Math.floor(Date.now() / 1000)) {
     throw buatError(401, 'Token sudah kedaluwarsa, silakan login kembali');
   }
@@ -266,12 +275,18 @@ async function daftarDestinasi(req, res, url, versi) {
   let data = await bacaData();
   const kategori = url.searchParams.get('category');
   if (kategori) {
-    data = data.filter((item) => item.category === kategori);
+    data = data.filter(
+      (item) => item.category && item.category.toLowerCase() === kategori.toLowerCase()
+    );
   }
   if (versi === 'v2') {
     const regionIdParam = url.searchParams.get('regionId');
     if (regionIdParam !== null && regionIdParam !== '') {
-      data = data.filter((item) => item.regionId === Number(regionIdParam));
+      const regionId = Number(regionIdParam);
+      if (!Number.isInteger(regionId) || regionId < 1) {
+        return kirimError(res, 400, 'regionId harus berupa bilangan bulat positif');
+      }
+      data = data.filter((item) => item.regionId === regionId);
     }
   }
 
@@ -333,7 +348,11 @@ async function tanganiRegions(req, res, segmen) {
   if (segmen.length === 1) {
     return kirimJSON(res, 200, regions);
   }
-  const item = regions.find((r) => r.id === Number(segmen[1]));
+  const id = Number(segmen[1]);
+  if (!Number.isInteger(id) || id < 1) {
+    return kirimError(res, 400, 'id harus berupa bilangan bulat positif');
+  }
+  const item = regions.find((r) => r.id === id);
   if (!item) {
     return kirimError(res, 404, `Region dengan id ${segmen[1]} tidak ditemukan`);
   }
@@ -453,6 +472,9 @@ async function ambilCuaca(region) {
     throw new Error(`Open-Meteo menjawab dengan status ${res.status}`);
   }
   const hasil = await res.json();
+  if (!hasil || !hasil.current) {
+    throw new Error('Respons Open-Meteo tidak memuat data cuaca terkini');
+  }
   return {
     temperature: hasil.current.temperature_2m,
     windSpeed: hasil.current.wind_speed_10m,
@@ -683,6 +705,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`Server berjalan di http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`Server berjalan di http://localhost:${PORT}`);
+  });
+}
+
+module.exports = { server, router, schema };
